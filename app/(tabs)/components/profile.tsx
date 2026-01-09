@@ -431,6 +431,7 @@ export default function Profile() {
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
+        Alert.alert("Yay!", "Profile updated successfully! 🎉");
       }
 
       const result = await response.json();
@@ -474,8 +475,8 @@ export default function Profile() {
       });
 
       if (!response.ok) {
-        const errorData=await response.json();
-        if(response.status === 404 && errorData.detail){
+        const errorData = await response.json();
+        if (response.status === 404 && errorData.detail){
           Alert.alert("Oops!", errorData.detail);
           setIsSwitching(false);
           return;
@@ -563,12 +564,12 @@ export default function Profile() {
       </View>
       <View style={styles.creditHistoryRight}>
         {item.credits_earned > 0 ? (
-        <Text style={styles.creditEarned}>+{item.credits_earned} ⭐</Text>
-      ) : item.credits_lost > 0 ? (
-        <Text style={styles.creditLost}>-{item.credits_lost} ⭐</Text>
-      ) : (
-        <Text style={styles.creditEarned}>0 ⭐</Text>
-      )}
+          <Text style={styles.creditEarned}>+{item.credits_earned} ⭐</Text>
+        ) : item.credits_lost > 0 ? (
+          <Text style={styles.creditLost}>-{item.credits_lost} ⭐</Text>
+        ) : (
+          <Text style={styles.creditEarned}>0 ⭐</Text>
+        )}
       </View>
     </View>
   );
@@ -676,14 +677,17 @@ export default function Profile() {
                     onError={handleAvatarError}
                     key={avatarUrl}
                   />
-                  <TouchableOpacity
-                  onPress={fetchAvatar}
-                  >
+                  <TouchableOpacity onPress={fetchAvatar}>
                     <Feather
                       name="rotate-cw"
                       size={16}
                       color="#4a4a4aff"
-                      style={{ position: "absolute", right: 10, bottom: 8 , fontWeight:700}}
+                      style={{
+                        position: "absolute",
+                        right: 10,
+                        bottom: 8,
+                        fontWeight: 700,
+                      }}
                     />
                   </TouchableOpacity>
                   {/* </ImageBackground> */}

@@ -292,6 +292,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#FFD700",
     marginTop: 10,
+    marginBottom:5,
     alignSelf: "center",
   },
   creditsText: {
