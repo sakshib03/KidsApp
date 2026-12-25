@@ -9,11 +9,7 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
-      "infoPlist": {
-        "NSMicrophoneUsageDescription": "This app requires microphone access for voice input",
-        "NSSpeechRecognitionUsageDescription": "This app uses speech recognition to convert your speech into text"
-      }
+      "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
@@ -22,39 +18,43 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.Kids_app",
-      "permissions": [
-        "RECORD_AUDIO"
-      ]
+      "package": "com.sakshibhagat.kidsbot",
+      "permissions": ["RECORD_AUDIO"]
     },
     "web": {
       "output": "static",
       "favicon": "./assets/images/app-logo.png"
     },
     "plugins": [
-  "expo-router",
-  [
-    "expo-splash-screen",
-    {
-      "image": "./assets/images/app-logo.png",
-      "imageWidth": 200,
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff",
-      "dark": {
-        "backgroundColor": "#000000"
-      }
-    }
-  ],
-  [
-    "expo-notifications",
-    {
-      "icon":"./assets/images/app-logo.png",
-      "color": "#196c57",
-      "sounds": ["./assets/audio/new-notification.mp3"]
-    }
-  ]
-],
-
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/app-logo.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "backgroundColor": "#000000"
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/app-logo.png",
+          "color": "#196c57",
+          "sounds": ["./assets/audio/new_notification.mp3"]
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "When you tap a voice button, KidsBot records your message and sends it to our service to turn it into text or a voice reply."
+        }
+      ],
+      "expo-web-browser"
+    ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

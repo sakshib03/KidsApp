@@ -90,7 +90,7 @@ export default function ForgotPassParent() {
             <View style={styles.infoBox}>
               <Text style={styles.infoText}>
                 Enter your e-mail address below, and
-                we'll send you an e-mail allowing you to reset it.
+                {"we'll send you an e-mail allowing you to reset it."}
               </Text>
             </View>
 

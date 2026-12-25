@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { soundManager } from "./soundManager";
 
-export const globalSound = () => {
+export const useGlobalSound = () => {
   const [isSoundPlaying, setIsSoundPlaying] = useState(
     soundManager.getIsPlaying()
   );

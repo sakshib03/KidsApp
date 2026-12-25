@@ -1107,7 +1107,7 @@ export default function SignUpScreen() {
 
                 {isLoading && (
                   <Text style={styles.dontGoBackText}>
-                    Please wait, don't go back until the process completes! ⏳
+                    {"Please wait, don't go back until the process completes!"} ⏳
                   </Text>
                 )}
               </View>

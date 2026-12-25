@@ -1,4 +1,5 @@
 import { API_BASE } from "@/app/(tabs)/utils/config";
+import { authenticatedFetch } from "@/app/(tabs)/utils/authenticatedFetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Font from "expo-font";
 import { router } from "expo-router";
@@ -65,7 +66,7 @@ export default function Progress() {
     setLoading(true);
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/mind-mystery/Progress?child_id=${childId}`,
         {
           method: "GET",

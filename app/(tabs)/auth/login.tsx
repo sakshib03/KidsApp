@@ -46,7 +46,7 @@ export default function LoginScreen() {
       const loginTime = new Date().getTime().toString();
 
       await AsyncStorage.multiSet([
-        ["accessToken", data.access_token || `token_${loginTime}`],
+        ["accessToken", data.access_token],
         ["loginTime", loginTime],
         ["userType", userType],
       ]);
@@ -124,6 +124,13 @@ export default function LoginScreen() {
           console.log("Blocked login attempt:", data.message);
           return;
         }
+        if (typeof data.access_token !== "string" || !data.access_token.trim()) {
+          Alert.alert(
+            "Login error",
+            "The server did not return an access token. Please try again or contact support."
+          );
+          return;
+        }
         await storeAuthData("child", data);
         router.dismissAll();
         router.replace("/(tabs)/components/chatbot");
@@ -162,6 +169,13 @@ export default function LoginScreen() {
       const data = await response.json();
 
       if (response.ok) {
+        if (typeof data.access_token !== "string" || !data.access_token.trim()) {
+          Alert.alert(
+            "Login error",
+            "The server did not return an access token. Please try again or contact support."
+          );
+          return;
+        }
         await storeAuthData("parent", data);
         router.dismissAll();
         router.replace("/(tabs)/components/dashboard");
@@ -402,7 +416,7 @@ export default function LoginScreen() {
             color: "#0F6424",
           }}
         >
-          Don't have an account?{" "}
+          {"Don't have an account?"}{" "}
           <Text
             style={{ color: "#0F6424" }}
             onPress={() => router.push("/(tabs)/auth/signup")}

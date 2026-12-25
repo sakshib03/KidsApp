@@ -23,6 +23,7 @@ import {
 } from "react-native";
 import { useTheme } from "../utils/ThemeContext";
 import { API_BASE } from "../utils/config";
+import { authenticatedFetch } from "../utils/authenticatedFetch";
 
 export default function ChatBot() {
   const [micOn, setMicOn] = useState(false);
@@ -71,7 +72,7 @@ export default function ChatBot() {
   const fetchChatHistory = async () => {
     if (!userData.child_id) return;
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/chat-history/${userData.parent_id}/${userData.child_id}`,
         {
           method: "GET",
@@ -164,24 +165,64 @@ export default function ChatBot() {
   const requestMicrophonePermission = async () => {
     try {
       if (Platform.OS === "android") {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
-          {
-            title: "Microphone Permission",
-            message: "This app needs microphone access for voice input.",
-            buttonNeutral: "Ask Me Later",
-            buttonNegative: "Cancel",
-            buttonPositive: "OK",
-          }
+        let isGranted = await PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.RECORD_AUDIO
         );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-      } else if (Platform.OS === "ios") {
-        const { status } = await Audio.requestPermissionsAsync();
-        return status === "granted";
+
+        if (!isGranted) {
+          const shouldRequestPermission = await new Promise<boolean>((resolve) => {
+            Alert.alert(
+              "Microphone for voice input",
+              "When you tap a voice button, KidsBot records your message and sends it to our service to turn it into text or a voice reply.",
+              [
+                {
+                  text: "Not now",
+                  style: "cancel",
+                  onPress: () => resolve(false),
+                },
+                {
+                  text: "Continue",
+                  onPress: () => resolve(true),
+                },
+              ],
+              { cancelable: true, onDismiss: () => resolve(false) }
+            );
+          });
+
+          if (!shouldRequestPermission) return false;
+
+          const result = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.RECORD_AUDIO
+          );
+          isGranted = result === PermissionsAndroid.RESULTS.GRANTED;
+        }
+
+        if (!isGranted) {
+          Alert.alert(
+            "Microphone access needed",
+            "To use voice input, allow microphone access in your device Settings, then try again."
+          );
+        }
+
+        return isGranted;
       }
+
+      const { status } = await Audio.requestPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert(
+          "Microphone access needed",
+          "To use voice input, allow microphone access in your device Settings, then try again."
+        );
+        return false;
+      }
+
       return true;
-    } catch (err) {
-      console.warn("Permission error:", err);
+    } catch (error) {
+      console.error("Microphone permission request failed:", error);
+      Alert.alert(
+        "Microphone unavailable",
+        "We couldn't request microphone access. Please try again."
+      );
       return false;
     }
   };
@@ -198,15 +239,6 @@ export default function ChatBot() {
       }
 
       console.log("Starting speech-to-text recording...");
-
-      const permission = await Audio.requestPermissionsAsync();
-      if (permission.status !== "granted") {
-        Alert.alert(
-          "Permission Required",
-          "Please allow microphone access for speech-to-text."
-        );
-        return;
-      }
 
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: true,
@@ -252,7 +284,7 @@ export default function ChatBot() {
     try {
       setIsLoading(true);
 
-      const response = await fetch(`${API_BASE}/chat`, {
+      const response = await authenticatedFetch(`${API_BASE}/chat`, {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -354,7 +386,7 @@ export default function ChatBot() {
         console.log("Generating audio for message:", messageItem.message_id);
 
         // Fetch the audio
-        const response = await fetch(audioUrl, {
+        const response = await authenticatedFetch(audioUrl, {
           method: "GET",
           headers: {
             accept: "application/json",
@@ -485,14 +517,7 @@ export default function ChatBot() {
 
       console.log("Starting new recording...");
 
-      const permission = await Audio.requestPermissionsAsync();
-      if (permission.status !== "granted") {
-        Alert.alert(
-          "Permission Required",
-          "Please allow microphone access for speech-to-text."
-        );
-        return;
-      }
+      if (!(await requestMicrophonePermission())) return;
 
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: true,
@@ -613,7 +638,7 @@ export default function ChatBot() {
       console.log("Child ID:", userData.child_id);
       console.log("Audio base64 length:", audioBase64.length);
 
-      const response = await fetch(`${API_BASE}/speech-to-text`, {
+      const response = await authenticatedFetch(`${API_BASE}/speech-to-text`, {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -661,14 +686,7 @@ export default function ChatBot() {
 
       console.log("Starting new recording...");
 
-      const permission = await Audio.requestPermissionsAsync();
-      if (permission.status !== "granted") {
-        Alert.alert(
-          "Permission Required",
-          "Please allow microphone access for speech-to-speech."
-        );
-        return;
-      }
+      if (!(await requestMicrophonePermission())) return;
 
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: true,
@@ -786,7 +804,7 @@ export default function ChatBot() {
       console.log("Child ID:", userData.child_id);
       console.log("Audio base64 length:", audioBase64.length);
 
-      const response = await fetch(`${API_BASE}/speech-to-speech`, {
+      const response = await authenticatedFetch(`${API_BASE}/speech-to-speech`, {
         method: "POST",
         headers: {
           Accept: "application/json",

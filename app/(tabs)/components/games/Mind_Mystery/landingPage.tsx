@@ -1,4 +1,5 @@
 import { API_BASE } from "@/app/(tabs)/utils/config";
+import { authenticatedFetch } from "@/app/(tabs)/utils/authenticatedFetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Font from "expo-font";
 import { router } from "expo-router";
@@ -60,7 +61,7 @@ export default function LandingPage() {
         return;
       }
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/welcome/mind/${childId}`,
         {
           method: "GET",
@@ -111,7 +112,7 @@ export default function LandingPage() {
             <View style={[styles.loaderFill, { width: `${progress}%` }]} />
           </View>
           <Text style={styles.loadingText}>
-            Bundle up! It's tme for frosty fun!
+            {"Bundle up! It's time for frosty fun!"}
           </Text>
         </View>
 

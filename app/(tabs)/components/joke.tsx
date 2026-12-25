@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { useTheme } from "../utils/ThemeContext";
 import { API_BASE } from "../utils/config";
+import { authenticatedFetch } from "../utils/authenticatedFetch";
 
 export default function Joke() {
   const [joke, setJoke] = useState("");
@@ -68,7 +69,7 @@ export default function Joke() {
     try {
       console.log("child_id:", id);
       setLoading(true);
-      const response = await fetch(`${API_BASE}/generate-joke`, {
+      const response = await authenticatedFetch(`${API_BASE}/generate-joke`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

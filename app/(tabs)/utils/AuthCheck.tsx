@@ -1,66 +1,35 @@
 import { useEffect } from "react";
 import { useRouter } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { clearStoredAuth, hasValidStoredSession } from "./authenticatedFetch";
 
 export default function AuthCheck(){
   const router = useRouter();
 
   useEffect(() => {
-    checkAuthStatus();
-  }, []);
-
-  const checkAuthStatus = async () => {
+    const checkAuthStatus = async () => {
     try {
       // Small delay to avoid race condition
       await new Promise((res) => setTimeout(res, 150));
 
-      const loginTime = await AsyncStorage.getItem("loginTime");
-      const accessToken = await AsyncStorage.getItem("accessToken");
-      const userType = await AsyncStorage.getItem("userType");
+      const session = await hasValidStoredSession();
 
-      const isTokenValid = checkTokenValidity(loginTime);
-
-      if (accessToken && isTokenValid && userType) {
+      if (session) {
         // Auto-redirect based on user type
-        if (userType === "child") {
+        if (session.userType === "child") {
           router.replace("/(tabs)/components/chatbot");
-        } else if (userType === "parent") {
+        } else if (session.userType === "parent") {
           router.replace("/(tabs)/components/dashboard");
         }
       } else {
         // Token expired or invalid, clear storage and stay on login
-        await clearAuthStorage();
+        await clearStoredAuth();
       }
     } catch (error) {
       console.error("Error checking auth status:", error);
     }
-  };
+    };
 
-  const checkTokenValidity = (loginTime) => {
-    if (!loginTime) return false;
-    
-    const FIFTEEN_DAYS_IN_MS = 15 * 24 * 60 * 60 * 1000;
-    const currentTime = new Date().getTime();
-    const loginTimestamp = parseInt(loginTime);
-    
-    return currentTime - loginTimestamp < FIFTEEN_DAYS_IN_MS;
-  };
-
-  const clearAuthStorage = async () => {
-    try {
-      await AsyncStorage.multiRemove([
-        "accessToken",
-        "loginTime", 
-        "userType",
-        "childId",
-        "parentId",
-        "userData",
-        "parentData"
-      ]);
-    } catch (error) {
-      console.error("Error clearing auth storage:", error);
-    }
-  };
-
+    checkAuthStatus();
+  }, [router]);
   return null;
 };

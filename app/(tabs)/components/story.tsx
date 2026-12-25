@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { useTheme } from "../utils/ThemeContext";
 import { API_BASE } from "../utils/config";
+import { authenticatedFetch } from "../utils/authenticatedFetch";
 
 export default function Story() {
   const [story, setStory] = useState("");
@@ -61,7 +62,7 @@ export default function Story() {
   const fetchStory = async (id) => {
     try {
       setLoading(true);
-      const response = await fetch(`${API_BASE}/generate-story`, {
+      const response = await authenticatedFetch(`${API_BASE}/generate-story`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

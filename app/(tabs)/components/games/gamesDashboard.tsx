@@ -12,11 +12,11 @@ import { router } from "expo-router";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { Audio } from "expo-av";
 import { soundManager } from "../../utils/soundManager";
-import { globalSound } from "../../utils/globalSound";
+import { useGlobalSound } from "../../utils/globalSound";
 
 export default function GamesDashboard() {
   const [fontsLoaded, setFontsLoaded] = useState(false);
-  const {isSoundPlaying, toggleSound} = globalSound();
+  const {isSoundPlaying, toggleSound} = useGlobalSound();
 
   useEffect(() => {
     loadFonts();

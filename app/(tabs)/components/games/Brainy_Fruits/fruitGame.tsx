@@ -15,6 +15,7 @@ import {
   View,
 } from "react-native";
 import { API_BASE } from "@/app/(tabs)/utils/config";
+import { authenticatedFetch } from "@/app/(tabs)/utils/authenticatedFetch";
 
 export default function FruitGame() {
   const [fontsLoaded, setFontsLoaded] = useState(false);
@@ -311,7 +312,7 @@ export default function FruitGame() {
       const currentQuestion = gameData?.question_number;
       const totalQuestions = gameData?.total_questions_in_level;
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/game/submit_answer/${childId}`,
         {
           method: "POST",
@@ -488,7 +489,7 @@ export default function FruitGame() {
     try {
       console.log("🚀 Starting next level for child:", childId);
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/game/next_level/${childId}`,
         {
           method: "GET",
@@ -544,7 +545,7 @@ export default function FruitGame() {
     setLoading(true);
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/game/replay_level/${childId}`,
         {
           method: "GET",

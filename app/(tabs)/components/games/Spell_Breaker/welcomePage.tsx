@@ -16,13 +16,14 @@ import { Feather, Ionicons } from "@expo/vector-icons";
 import { Audio } from "expo-av";
 import { soundManager } from "@/app/(tabs)/utils/soundManager";
 import { API_BASE } from "@/app/(tabs)/utils/config";
-import { globalSound } from "@/app/(tabs)/utils/globalSound";
+import { authenticatedFetch } from "@/app/(tabs)/utils/authenticatedFetch";
+import { useGlobalSound } from "@/app/(tabs)/utils/globalSound";
 
 export default function WelcomePage() {
   const [fontsLoaded, setFontsLoaded] = useState(false);
   const [childId, setChildId] = useState(null);
   const [loading, setLoading] = useState(false);
-  const {isSoundPlaying, toggleSound} = globalSound();
+  const {isSoundPlaying, toggleSound} = useGlobalSound();
 
   useEffect(() => {
     loadFonts();
@@ -63,7 +64,7 @@ export default function WelcomePage() {
     setLoading(true);
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/game/start/spell?child_id=${childId}`,
         {
           method: "GET",

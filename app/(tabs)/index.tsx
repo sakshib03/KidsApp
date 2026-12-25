@@ -10,64 +10,30 @@ import {
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import * as Font from "expo-font";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { hasValidStoredSession } from "./utils/authenticatedFetch";
 
 export default function HomeScreen() {
   const [fontsLoaded, setFontsLoaded] = useState(false);
-
-   const checkTokenValidity = (loginTime) => {
-    const FIFTEEN_DAYS_IN_MS = 15 * 24 * 60 * 60 * 1000;
-    const currentTime = new Date().getTime();
-    const loginTimestamp = parseInt(loginTime);
-
-    return currentTime - loginTimestamp < FIFTEEN_DAYS_IN_MS;
-  };
-
-  const clearAuthStorage = async () => {
-    try {
-      await AsyncStorage.multiRemove([
-        "accessToken",
-        "loginTime",
-        "userType",
-        "childId",
-        "parentId",
-        "userData",
-        "parentData",
-      ]);
-    } catch (error) {
-      console.error("Error clearing auth storage:", error);
-    }
-  };
-
-  const checkExistingAuth = async () => {
-    try {
-      const loginTime = await AsyncStorage.getItem("loginTime");
-      const accessToken = await AsyncStorage.getItem("accessToken");
-      const userType = await AsyncStorage.getItem("userType");
-
-      if (loginTime && accessToken && userType) {
-        const isTokenValid = checkTokenValidity(loginTime);
-
-        if (isTokenValid) {
-          if (userType === "child") {
-            router.replace("/(tabs)/components/chatbot");
-          } else if (userType === "parent") {
-            router.replace("/(tabs)/components/dashboard");
-          }
-        } else {
-          await clearAuthStorage();
-        }
-      }
-    } catch (error) {
-      console.error("Error checking auth status:", error);
-    }
-  };
 
   useEffect(() => {
     Font.loadAsync({
       "ComicRelief-Bold": require("../../assets/fonts/ComicRelief-Regular.ttf"),
       "ComicRelief-Regular": require("../../assets/fonts/ComicRelief-Regular.ttf"),
     }).then(() => setFontsLoaded(true));
+
+    const checkExistingAuth = async () => {
+      try {
+        const session = await hasValidStoredSession();
+
+        if (session?.userType === "child") {
+          router.replace("/(tabs)/components/chatbot");
+        } else if (session?.userType === "parent") {
+          router.replace("/(tabs)/components/dashboard");
+        }
+      } catch (error) {
+        console.error("Error checking auth status:", error);
+      }
+    };
 
     checkExistingAuth();
   }, []);

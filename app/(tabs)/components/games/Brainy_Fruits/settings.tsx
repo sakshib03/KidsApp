@@ -12,11 +12,11 @@ import * as Font from "expo-font";
 import { router } from "expo-router";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { soundManager } from "@/app/(tabs)/utils/soundManager";
-import { globalSound } from "@/app/(tabs)/utils/globalSound";
+import { useGlobalSound } from "@/app/(tabs)/utils/globalSound";
 
 export default function Settings() {
   const [fontsLoaded, setFontsLoaded] = useState(false);
-  const {isSoundPlaying, toggleSound} =globalSound();
+  const {isSoundPlaying, toggleSound} = useGlobalSound();
   const [openPlayInfo, setOpenPlayInfo] = useState(false);
   const [openFeature, setOpenFeature] = useState(false);
   const [openAccessibility, setOpenAccessibility] = useState(false);

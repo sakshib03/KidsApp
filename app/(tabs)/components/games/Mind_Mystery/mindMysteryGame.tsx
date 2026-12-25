@@ -17,8 +17,9 @@ import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Audio } from "expo-av";
 import { API_BASE } from "../../../utils/config";
+import { authenticatedFetch } from "../../../utils/authenticatedFetch";
 
-export default function mindMysteryGame() {
+export default function MindMysteryGame() {
   const [fontsLoaded, setFontsLoaded] = useState(false);
   const [answer, setAnswer] = useState("");
   const [loading, setLoading] = useState(false);
@@ -297,7 +298,7 @@ export default function mindMysteryGame() {
       const currentQuestion = gameData?.question_number;
       const totalQuestions = gameData?.total_questions_in_level;
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/mind-mystery/Submit?child_id=${childId}`,
         {
           method: "POST",
@@ -491,7 +492,7 @@ export default function mindMysteryGame() {
     try {
       console.log("🚀 Starting next level for child:", childId);
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/mind-mystery/NextLevel?child_id=${childId}`,
         {
           method: "GET",
@@ -548,7 +549,7 @@ export default function mindMysteryGame() {
     setLoading(true);
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/mind-mystery/Replay?child_id=${childId}`,
         {
           method: "GET",

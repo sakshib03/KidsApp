@@ -22,6 +22,7 @@ import {
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import { useTheme } from "../utils/ThemeContext";
 import { API_BASE } from "../utils/config";
+import { authenticatedFetch } from "../utils/authenticatedFetch";
 
 // Configure notifications globally
 Notifications.setNotificationHandler({
@@ -315,7 +316,7 @@ export default function Reminders() {
 
       console.log("Loading reminders for child ID:", currentChildId);
 
-      const response = await fetch(`${API_BASE}/reminders/${currentChildId}`, {
+      const response = await authenticatedFetch(`${API_BASE}/reminders/${currentChildId}`, {
         method: "GET",
         headers: {
           accept: "application/json",
@@ -616,7 +617,7 @@ export default function Reminders() {
       };
 
       // Call API to save to backend
-      const response = await fetch(`${API_BASE}/set-reminder`, {
+      const response = await authenticatedFetch(`${API_BASE}/set-reminder`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -709,7 +710,7 @@ export default function Reminders() {
 
       // Try to update on backend
       try {
-        const response = await fetch(
+        const response = await authenticatedFetch(
           `${API_BASE}/reminder/${editingReminder.id}`,
           {
             method: "PUT",
@@ -778,7 +779,7 @@ export default function Reminders() {
 
               // Try to delete from API
               try {
-                const response = await fetch(
+                const response = await authenticatedFetch(
                   `${API_BASE}/reminder/${id}?child_id=${currentChildId}`,
                   {
                     method: "DELETE",

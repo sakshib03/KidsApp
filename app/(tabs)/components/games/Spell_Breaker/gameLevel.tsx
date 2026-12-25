@@ -13,6 +13,7 @@ import {
     View,
 } from "react-native";
 import { API_BASE } from "@/app/(tabs)/utils/config";
+import { authenticatedFetch } from "@/app/(tabs)/utils/authenticatedFetch";
 
 
 export default function LevelSelect() {
@@ -61,7 +62,7 @@ export default function LevelSelect() {
     setErrorMessage("");
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/game/select_level/spell/${childId}?desired_level=${levelNumber}`,
         {
           method: "GET",

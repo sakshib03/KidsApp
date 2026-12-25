@@ -805,7 +805,7 @@ export default function Dashboard() {
               <View style={[styles.modalContent, styles.creditHistoryModal]}>
                 <Text style={styles.modalTitle}>Credit History</Text>
                 <Text style={styles.modalSubtitle}>
-                  Track your child's coins journey! ✨
+                  {"Track your child's coins journey! ✨"}
                 </Text>
 
                 {/* Date Filter Section with DateTimePicker */}

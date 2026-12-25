@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { useTheme } from "../utils/ThemeContext";
 import { API_BASE } from "../utils/config";
+import { authenticatedFetch } from "../utils/authenticatedFetch";
 import { Audio } from "expo-av";
 
 export default function Quiz() {
@@ -112,7 +113,7 @@ export default function Quiz() {
         return;
       }
 
-      const response = await fetch(`${API_BASE}/generate-quiz`, {
+      const response = await authenticatedFetch(`${API_BASE}/generate-quiz`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -175,7 +176,7 @@ export default function Quiz() {
       setSubmitting(true);
       setSelectedAnswer(answer);
 
-      const response = await fetch(`${API_BASE}/submit-quiz-answer`, {
+      const response = await authenticatedFetch(`${API_BASE}/submit-quiz-answer`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -14,6 +14,7 @@ import * as Font from "expo-font";
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE } from "@/app/(tabs)/utils/config";
+import { authenticatedFetch } from "@/app/(tabs)/utils/authenticatedFetch";
 
 export default function Progress() {
   const [fontsLoaded, setFontsLoaded] = useState(false);
@@ -66,7 +67,7 @@ export default function Progress() {
     setLoading(true);
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/game/progress/spell/${childId}`,
         {
           method: "GET",

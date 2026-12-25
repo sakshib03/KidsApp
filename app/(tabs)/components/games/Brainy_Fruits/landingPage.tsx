@@ -9,6 +9,7 @@ import {
     View
 } from "react-native";
 import { API_BASE } from "@/app/(tabs)/utils/config";
+import { authenticatedFetch } from "@/app/(tabs)/utils/authenticatedFetch";
 
 export default function LandingPage() {
   const [fontsLoaded, setFontsLoaded] = useState(false);
@@ -59,7 +60,7 @@ export default function LandingPage() {
       return;
     }
 
-    const response = await fetch(`${API_BASE}/welcome/${childId}`, {
+    const response = await authenticatedFetch(`${API_BASE}/welcome/${childId}`, {
       method: "GET",
       headers: {
         accept: "application/json",

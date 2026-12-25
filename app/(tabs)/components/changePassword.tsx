@@ -17,6 +17,7 @@ import {
     View,
 } from "react-native";
 import { API_BASE } from "../utils/config";
+import { authenticatedFetch } from "../utils/authenticatedFetch";
 
 export default function ChangePassword() {
   const [formData, setFormData] = useState({
@@ -119,7 +120,7 @@ export default function ChangePassword() {
         new_password: formData.new_password,
       });
 
-      const response = await fetch(`${API_BASE}/change-child-password`, {
+      const response = await authenticatedFetch(`${API_BASE}/change-child-password`, {
         method: "POST",
         headers: {
           Accept: "application/json",

@@ -24,6 +24,10 @@ import {
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import { useTheme } from "../utils/ThemeContext";
 import { API_BASE } from "../utils/config";
+import {
+  authenticatedFetch,
+  getAuthToken,
+} from "../utils/authenticatedFetch";
 
 export default function Profile() {
   const [userData, setUserData] = useState(null);
@@ -32,6 +36,7 @@ export default function Profile() {
   const [editedData, setEditedData] = useState(null);
   const [childId, setChildId] = useState(null);
   const [avatarUrl, setAvatarUrl] = useState(null);
+  const [avatarToken, setAvatarToken] = useState(null);
   const [avatarLoading, setAvatarLoading] = useState(true);
   const [isSwitchCareerModalVisible, setIsSwitchCareerModalVisible] =
     useState(false);
@@ -245,7 +250,7 @@ export default function Profile() {
         return;
       }
 
-      const response = await fetch(`${API_BASE}/child-profile/${childId}`, {
+      const response = await authenticatedFetch(`${API_BASE}/child-profile/${childId}`, {
         method: "GET",
         headers: {
           accept: "application/json",
@@ -262,7 +267,10 @@ export default function Profile() {
       setEditedData(data);
     } catch (error) {
       console.error("Error fetching user data:", error);
-      Alert.alert("Oops!", "Couldn't load your profile");
+      Alert.alert(
+        "Oops!",
+        error instanceof Error ? error.message : "Couldn't load your profile"
+      );
     } finally {
       setLoading(false);
     }
@@ -288,7 +296,7 @@ export default function Profile() {
         return;
       }
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/credit-history/${parentId}/${childId}`,
         {
           method: "GET",
@@ -322,14 +330,16 @@ export default function Profile() {
       }
 
       const directUrl = `${API_BASE}/avatar/${childId}?t=${Date.now()}`;
-      const testResponse = await fetch(directUrl, { method: "GET" });
+      const accessToken = await getAuthToken();
+      setAvatarToken(accessToken);
+      const testResponse = await authenticatedFetch(directUrl, { method: "GET" });
 
       if (testResponse.ok) {
         setAvatarUrl(directUrl);
         return;
       }
 
-      const response = await fetch(`${API_BASE}/set-avatar`, {
+      const response = await authenticatedFetch(`${API_BASE}/set-avatar`, {
         method: "POST",
         headers: {
           accept: "application/json",
@@ -420,7 +430,7 @@ export default function Profile() {
         optional_dream_career_2: editedData.optional_dream_career_2,
       };
 
-      const response = await fetch(`${API_BASE}/edit-profile`, {
+      const response = await authenticatedFetch(`${API_BASE}/edit-profile`, {
         method: "POST",
         headers: {
           accept: "application/json",
@@ -465,7 +475,7 @@ export default function Profile() {
         selected_career: selectedCareer,
       };
 
-      const response = await fetch(`${API_BASE}/switch-career`, {
+      const response = await authenticatedFetch(`${API_BASE}/switch-career`, {
         method: "POST",
         headers: {
           accept: "application/json",
@@ -615,7 +625,7 @@ export default function Profile() {
         source={theme.background}
       >
         <View style={styles.container}>
-          <Text style={styles.errorText}>Couldn't load your profile 😢</Text>
+          <Text style={styles.errorText}>{"Couldn't load your profile 😢"}</Text>
           <TouchableOpacity style={styles.retryButton} onPress={fetchUserData}>
             <Text style={styles.retryButtonText}>Try Again 🔄</Text>
           </TouchableOpacity>
@@ -670,6 +680,9 @@ export default function Profile() {
                         ? {
                             uri: avatarUrl,
                             cache: "reload",
+                            headers: {
+                              Authorization: `Bearer ${avatarToken}`,
+                            },
                           }
                         : require("@/assets/images/user.jpg")
                     }
@@ -1162,7 +1175,7 @@ export default function Profile() {
                           <Text style={styles.buttonText}>Switching</Text>
                         </View>
                       ) : (
-                        <Text style={styles.buttonText}>Let's Go!</Text>
+                        <Text style={styles.buttonText}>{"Let's Go!"}</Text>
                       )}
                     </TouchableOpacity>
                   </View>
@@ -1626,9 +1639,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 5,
     elevation: 6,
-  },
-  cancelButton: {
-    backgroundColor: "#FF6B6B",
   },
   confirmButton: {
     backgroundColor: "#4ECDC4",

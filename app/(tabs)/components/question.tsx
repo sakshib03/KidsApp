@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { useTheme } from "../utils/ThemeContext";
 import { API_BASE } from "../utils/config";
+import { authenticatedFetch } from "../utils/authenticatedFetch";
 
 export default function Question() {
   const [questionData, setQuestionData] = useState(null);
@@ -100,7 +101,7 @@ export default function Question() {
       setShowResult(false);
       setResult(null);
 
-      const response = await fetch(`${API_BASE}/generate-question`, {
+      const response = await authenticatedFetch(`${API_BASE}/generate-question`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -139,7 +140,7 @@ export default function Question() {
       setSubmitting(true);
       setSelectedAnswer(answer);
 
-      const response = await fetch(`${API_BASE}/submit-question-answer`, {
+      const response = await authenticatedFetch(`${API_BASE}/submit-question-answer`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

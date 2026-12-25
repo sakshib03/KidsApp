@@ -1,4 +1,5 @@
 import { API_BASE } from "@/app/(tabs)/utils/config";
+import { authenticatedFetch } from "@/app/(tabs)/utils/authenticatedFetch";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Audio } from "expo-av";
@@ -16,14 +17,14 @@ import {
     View,
 } from "react-native";
 import { soundManager } from "@/app/(tabs)/utils/soundManager";
-import { globalSound } from "@/app/(tabs)/utils/globalSound";
+import { useGlobalSound } from "@/app/(tabs)/utils/globalSound";
 const { width, height } = Dimensions.get("window");
 
 export default function WelcomePage() {
   const [fontsLoaded, setFontsLoaded] = useState(false);
   const [childId, setChildId] = useState(null);
   const [loading, setLoading] = useState(false);
-  const {isSoundPlaying, toggleSound} = globalSound();
+  const {isSoundPlaying, toggleSound} = useGlobalSound();
 
   useEffect(() => {
     loadFonts();
@@ -65,7 +66,7 @@ export default function WelcomePage() {
     setLoading(true);
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/mind-mystery/Start?child_id=${childId}`,
         {
           method: "GET",
